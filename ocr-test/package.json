@@ -1,0 +1,17 @@
+{
+  "name": "local-ocr-test",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.0.0",
+    "@tesseract.js-data/rus": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0"
+  },
+  "devDependencies": {
+    "playwright": "1.51.1"
+  }
+}
