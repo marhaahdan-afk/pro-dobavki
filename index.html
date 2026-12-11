@@ -53,7 +53,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset
 .top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:linear-gradient(120deg,var(--deep1),var(--deep2));color:#F6F2EA;position:sticky;top:0;z-index:5;box-shadow:0 6px 24px rgba(15,35,25,.25)}
 .top svg{flex:none}.brand b{display:block;font-weight:700;font-size:13px;letter-spacing:.14em}.brand span{font-size:11.5px;opacity:.75;line-height:1.3;display:block}
 .brand .wm{font-size:19px;font-weight:800;letter-spacing:.01em;line-height:1.05}.brand .wm i{font-style:normal;color:#F0A077}
-.who{all:unset;cursor:pointer;margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;max-width:42%}.who .wi{flex:none;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700}.who .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{all:unset;cursor:pointer;margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;max-width:42%}.who .wi{flex:none;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700}.who .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:480px){.who{padding:3px;max-width:none}.who .wn{display:none}}
 .plist{display:grid;gap:8px;margin:12px 0}.plist button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--sage2)}.plist button[aria-current=true]{border-color:var(--acc);background:var(--accbg)}.plist .wi{width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}.plist small{display:block;color:var(--soft);font-size:12.5px}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.quick button{all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;border:1px dashed var(--acc);color:var(--acc);font-size:13px;font-weight:600}
 .top .live{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#7BE0A3;box-shadow:0 0 0 0 rgba(123,224,163,.7);animation:live 2.4s infinite;flex:none}
 @keyframes live{70%{box-shadow:0 0 0 10px rgba(123,224,163,0)}100%{box-shadow:0 0 0 0 rgba(123,224,163,0)}}
@@ -123,6 +123,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 .times{display:flex;gap:8px;flex-wrap:wrap}.times input{width:140px}.g3.day{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:520px){.g3.day{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.g3.top3{grid-template-columns:minmax(0,1fr)}}
 .sticky{position:sticky;bottom:0;background:var(--bg);padding:14px 0 18px;border-top:1px solid var(--line);margin-top:18px}
+input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:500}.check input{width:24px;height:24px;flex:none;accent-color:var(--green);margin-top:2px}
 </style>
 <section id="v-review" class="rv" hidden>
@@ -145,7 +146,8 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   <p class="muted" style="margin:8px 0 0">«Своё средство» – то, что вы принимаете помимо протокола: лекарства, назначенные врачом, или другие средства. Их тоже можно отмечать и получать напоминания.</p>
   <div class="sticky">
     <label class="check"><input type="checkbox" id="rvOk"> Я сверил(а) все добавки, дозировки и сроки с протоколом</label>
-    <div class="row" style="margin-top:12px"><button class="btn" data-act="save-plan" id="rvSave" disabled>Сохранить и начать</button><button class="btn ghost" data-act="cancel-review" id="rvCancel">Отмена</button></div>
+    <p class="issues" id="rvNeed" hidden style="margin:10px 0 0"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="save-plan" id="rvSave">Сохранить и начать</button><button class="btn ghost" data-act="cancel-review" id="rvCancel">Отмена</button></div>
   </div>
 </section>
 
@@ -618,7 +620,7 @@ function renderReview() {
     <div class="g2"><div><label class="f" for="t${k}">Раз в день</label><select id="t${k}" data-f="times">${[1, 2, 3, 4].map(n => `<option ${it.times == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <div><label class="f" for="i${k}">Как часто</label><select id="i${k}" data-f="interval"><option value="1" ${it.interval == 1 ? 'selected' : ''}>Каждый день</option><option value="2" ${it.interval == 2 ? 'selected' : ''}>Через день</option><option value="7" ${it.interval == 7 ? 'selected' : ''}>Раз в неделю</option></select></div></div>
     <label class="f">Время приёма</label><div class="times">${it.slots.map((t, j) => `<input type="time" aria-label="${esc(it.labels[j])}" data-f="slot" data-j="${j}" value="${esc(t)}">`).join('')}</div>
-    <div class="g2"><div><label class="f" for="c${k}">Срок курса${it.stage === 0 ? ' (пусто – без срока)' : ''}</label><input type="number" min="1" max="36" id="c${k}" data-f="cn" value="${esc(it.course.n)}"></div>
+    <div class="g2"><div><label class="f" for="c${k}">Срок курса${it.stage === 0 ? ' (пусто – без срока)' : ''}</label><input type="text" inputmode="decimal" id="c${k}" data-f="cn" value="${esc(it.course.n)}" placeholder="например, 2"></div>
     <div><label class="f" for="u${k}">&nbsp;</label><select id="u${k}" data-f="cu" aria-label="Единица срока">${['month', 'week', 'day'].map(u => `<option value="${u}" ${it.course.unit === u ? 'selected' : ''}>${{ month: 'месяцев', week: 'недель', day: 'дней' }[u]}</option>`).join('')}</select></div></div>
     <div><label class="f" for="b${k}">Начать с</label><input type="date" id="b${k}" data-f="start" value="${esc(it.start)}"></div>
     ${it.courseNote ? `<p class="muted" style="margin:6px 0 0">К сроку: ${esc(it.courseNote)}</p>` : ''}
@@ -632,7 +634,31 @@ function renderReview() {
     <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn ghost small" data-act="del-item" data-k="${k}">Удалить</button></div>
   </div>`).join('') || '<p class="muted">Пока нет ни одной добавки.</p>';
 }
-function readyToSave() { $('rvSave').disabled = !($('rvOk').checked && draft.items.length && draft.items.every(i => i.name.trim() && (i.course.n || i.stage === 0))); }
+function problems() {
+  const out = [];
+  draft.items.forEach((i, k) => { const miss = []; if (!i.name.trim()) miss.push('название'); if (!i.course.n && i.stage !== 0) miss.push('срок курса'); if (miss.length) out.push({ k, text: (i.name.trim() || 'Добавка ' + (k + 1)) + ' – ' + miss.join(', ') }); });
+  return out;
+}
+function readyToSave() { $('rvSave').disabled = false; if (!$('rvNeed').hidden) showNeed(false); }
+function showNeed(scroll) {
+  const pr = problems(), box = $('rvNeed');
+  document.querySelectorAll('#rvList .need').forEach(x => x.classList.remove('need'));
+  if (!draft.items.length) { box.hidden = false; box.textContent = 'Добавьте хотя бы одну добавку.'; return false; }
+  if (!pr.length && $('rvOk').checked) { box.hidden = true; return true; }
+  box.hidden = false;
+  box.innerHTML = (pr.length ? '<b>Заполните, пожалуйста:</b><br>' + pr.map(x => esc(x.text)).join('<br>') : '') + (!$('rvOk').checked ? (pr.length ? '<br>' : '') + 'Поставьте галочку «Я сверил(а) все добавки».' : '');
+  pr.forEach(x => { const c = document.querySelector('#rvList [data-k="' + x.k + '"]'); if (!c) return; if (!draft.items[x.k].name.trim()) c.querySelector('[data-f=name]').classList.add('need'); if (!draft.items[x.k].course.n && draft.items[x.k].stage !== 0) c.querySelector('[data-f=cn]').classList.add('need'); });
+  if (scroll && pr.length) { const f = document.querySelector('#rvList .need'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.focus(), 400); } }
+  return false;
+}
+// Срок: «2», «1,5», «2 месяца», «3 нед», «45 дней» – понимаем всё
+function parseCourse(it, v) {
+  const t = String(v).toLowerCase().replace(',', '.'), m = t.match(/(\d+(?:\.\d+)?)/);
+  if (!m) { it.course.n = ''; return; }
+  let n = Number(m[1]), u = /нед/.test(t) ? 'week' : /дн|ден/.test(t) ? 'day' : /мес/.test(t) ? 'month' : it.course.unit || 'month';
+  if (!Number.isInteger(n)) { n = Math.round(n * (u === 'month' ? 30 : u === 'week' ? 7 : 1)); u = 'day'; }
+  it.course.n = n; it.course.unit = u;
+}
 function slotsFor(d) {
   const out = [];
   for (const it of S.items) if (onDay(it, d)) it.slots.forEach((t, i) => out.push({ it, i, t, label: it.labels[i] }));
@@ -896,6 +922,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'add-own') { if (!draft) startReview(null); draft.items.push(Object.assign(normItem({ stage: 0 }), { manual: true, course: { n: '', unit: 'month' } })); renderReview(); setTimeout(() => document.querySelector('#rvList .item:last-child [data-f=name]')?.focus(), 50); }
   else if (a === 'del-item') { draft.items.splice(k, 1); renderReview(); }
   else if (a === 'save-plan') {
+    if (!showNeed(true)) return;
     if (!S) draft.created = today();
     autoSchedule(draft); S = draft; draft = null; S.items.forEach(i => i.issues = []); save(); show('today'); toast('Протокол сохранён');
   }
@@ -914,8 +941,10 @@ document.addEventListener('click', async ev => {
 });
 $('rvList').addEventListener('input', ev => {
   const el = ev.target, card = el.closest('[data-k]'); if (!card) return; const it = draft.items[+card.dataset.k], f = el.dataset.f;
+  if (it.issues.length) { it.issues = []; card.querySelector('.issues')?.remove(); card.classList.remove('bad'); }
+  el.classList.remove('need');
   if (['name', 'dose', 'method', 'when', 'purpose', 'notes', 'inter'].includes(f)) it[f] = el.value;
-  else if (f === 'cn') it.course.n = Number(el.value) || '';
+  else if (f === 'cn') parseCourse(it, el.value);
   else if (f === 'slot') { it.slots[+el.dataset.j] = el.value; it.manualTime = true; }
   readyToSave();
 });
@@ -924,6 +953,7 @@ $('rvList').addEventListener('change', ev => {
   if (f === 'stage') { it.stage = +el.value; if (it.stage === 0) it.manual = true; renderReview(); }
   else if (f === 'interval') it.interval = +el.value;
   else if (f === 'cu') it.course.unit = el.value;
+  else if (f === 'cn') { el.value = it.course.n; const u = card.querySelector('[data-f=cu]'); if (u) u.value = it.course.unit; }
   else if (f === 'start') { it.start = el.value || it.start; it.manual = true; renderReview(); }
   else if (f === 'times') { const n = +el.value; it.times = n; it.labels = LABELS[n]; it.manualTime = false; renderReview(); }
   else if (f === 'when' || f === 'method') { if (!it.manualTime) { distribute(draft); card.querySelectorAll('[data-f=slot]').forEach((x, j) => x.value = it.slots[j]); } }
