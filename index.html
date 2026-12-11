@@ -53,6 +53,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset
 .top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:linear-gradient(120deg,var(--deep1),var(--deep2));color:#F6F2EA;position:sticky;top:0;z-index:5;box-shadow:0 6px 24px rgba(15,35,25,.25)}
 .top svg{flex:none}.brand b{display:block;font-weight:700;font-size:13px;letter-spacing:.14em}.brand span{font-size:11.5px;opacity:.75;line-height:1.3;display:block}
 .brand .wm{font-size:19px;font-weight:800;letter-spacing:.01em;line-height:1.05}.brand .wm i{font-style:normal;color:#F0A077}
+.who{all:unset;cursor:pointer;margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;max-width:42%}.who .wi{flex:none;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700}.who .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist{display:grid;gap:8px;margin:12px 0}.plist button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--sage2)}.plist button[aria-current=true]{border-color:var(--acc);background:var(--accbg)}.plist .wi{width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}.plist small{display:block;color:var(--soft);font-size:12.5px}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.quick button{all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;border:1px dashed var(--acc);color:var(--acc);font-size:13px;font-weight:600}
 .top .live{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#7BE0A3;box-shadow:0 0 0 0 rgba(123,224,163,.7);animation:live 2.4s infinite;flex:none}
 @keyframes live{70%{box-shadow:0 0 0 10px rgba(123,224,163,0)}100%{box-shadow:0 0 0 0 rgba(123,224,163,0)}}
 .wrap{max-width:680px;margin:0 auto;padding:20px max(4vw,16px) 120px}
@@ -69,7 +71,7 @@ textarea{min-height:110px;resize:vertical}
 </style>
 <header class="top">
   <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 78 V32 L50 60 L78 32 V78" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter"/><path d="M50 54 C41 47 41 35 50 22 C59 35 59 47 50 54 Z" fill="#E8956B"/></svg>
-  <div class="brand"><b class="wm">Guide <i>Me</i><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z" fill="#3FA66B"/><path d="M5 19c3-5 7-9 11-11" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></b><span>by Марха Муртазова · специалист по немедикаментозному оздоровлению</span></div><span class="live" title="Приложение работает" aria-hidden="true"></span>
+  <div class="brand"><b class="wm">Guide <i>Me</i><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z" fill="#3FA66B"/><path d="M5 19c3-5 7-9 11-11" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></b><span>by Марха Муртазова · специалист по немедикаментозному оздоровлению</span></div><button class="who" id="who" data-act="profiles" aria-label="Сменить профиль"><span class="wi" id="whoI"></span><span class="wn" id="whoN"></span></button>
 </header>
 
 <main class="wrap">
@@ -259,6 +261,10 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
     <p style="margin-top:14px">Когда приложение открыто, оно само подскажет, что пора принять добавку, и покажет пропущенные приёмы.</p>
     <div class="row"><button class="btn ghost small" data-act="notify" id="notifyBtn">Разрешить уведомления</button></div>
   </div>
+  <div class="card"><h2>Семья</h2>
+    <p>Можно вести добавки ребёнка или другого члена семьи – у каждого свой список и свои отметки. Переключаться можно кнопкой с именем вверху экрана.</p>
+    <div class="row"><button class="btn ghost small" data-act="profiles">+ Добавить ребёнка или члена семьи</button></div>
+  </div>
   <div class="card"><h2>Протокол</h2>
     <p>Если специалист прислал новый протокол или вы нашли неточность – измените список. Отметки о приёме сохранятся.</p>
     <div class="row"><button class="btn small" data-act="edit">Изменить добавки</button><button class="btn ghost small" data-act="add-own">+ Своё средство</button><button class="btn ghost small" data-act="new-protocol">Загрузить новый протокол</button></div>
@@ -276,7 +282,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
     <div class="contacts"></div>
     <p class="muted">Приложение помогает соблюдать протокол и не заменяет консультацию врача. Не меняйте дозировки и не добавляйте новые добавки без согласования со специалистом.</p>
   </div>
-  <div class="row" style="margin-top:18px"><button class="btn ghost small" data-act="reset">Удалить все данные</button></div>
+  <div class="row" style="margin-top:18px"><button class="btn ghost small" data-act="reset">Удалить данные этого профиля</button></div>
 </section>
 </main>
 
@@ -293,6 +299,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 </nav>
 <div id="dlg" class="dlg" hidden role="dialog" aria-modal="true"><div class="card"><p id="dlgText" style="margin-top:0"></p><div class="row"><button class="btn warn small" id="dlgYes">Да</button><button class="btn ghost small" id="dlgNo">Отмена</button></div></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
+<div id="pdlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="pdT"><div class="card"><h2 id="pdT" style="font-size:20px">Чьи добавки показывать?</h2><p class="muted" style="margin:6px 0 0">Добавьте ребёнка или другого члена семьи – у каждого будет свой список добавок и свои отметки. Переключаться можно здесь в одно касание.</p><div class="plist" id="plist"></div><label class="f" for="pNew">Добавить члена семьи</label><div class="quick"><button data-act="p-quick">Ребёнок</button><button data-act="p-quick">Мама</button><button data-act="p-quick">Папа</button><button data-act="p-quick">Муж</button><button data-act="p-quick">Жена</button></div><div style="height:8px"></div><div class="row" style="flex-wrap:nowrap"><input type="text" id="pNew" placeholder="Имя, например: Ребёнок или Амина"><button class="btn small" data-act="p-add">Добавить</button></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost small" data-act="p-close">Закрыть</button></div></div></div>
 <div id="fact" class="fact" role="status" aria-live="polite"><span class="fi">✦</span><div><b id="factT">Знаете ли вы?</b><p id="factX"></p></div><button id="factX2" aria-label="Закрыть">×</button></div>
 
 <style>
@@ -403,11 +410,28 @@ const UNITS = { month: ['месяц', 'месяца', 'месяцев'], week: [
 
 let S = null, draft = null, view = 'today', open = {}, cloud = null;
 
-function load() { try { const r = localStorage.getItem(KEY); if (r) S = JSON.parse(r); } catch (e) {} }
+// Профили: у каждого свой протокол и отметки. Первый профиль хранится под старым ключом – старые данные не теряются.
+const PKEY = 'gm.profiles';
+let P = { active: 'p1', list: [{ id: 'p1', name: '' }] };
+const dkey = id => id === 'p1' ? KEY : 'gm.p.' + id;
+const curP = () => P.list.find(x => x.id === P.active) || P.list[0];
+function saveP() { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} }
+function load() {
+  try { const r = localStorage.getItem(PKEY); if (r) { const x = JSON.parse(r); if (x && Array.isArray(x.list) && x.list.length) P = x; } } catch (e) {}
+  S = null; try { const r = localStorage.getItem(dkey(P.active)); if (r) S = JSON.parse(r); } catch (e) {}
+  if (S && S.name && !curP().name) { curP().name = S.name; saveP(); }
+  renderWho();
+}
+function renderWho() { const n = curP().name || (S && S.name) || ''; $('whoI').textContent = (n || 'Я').trim()[0].toUpperCase(); $('whoN').textContent = n || 'Профиль'; }
+function renderProfiles() {
+  $('plist').innerHTML = P.list.map(x => { let has = false; try { has = !!localStorage.getItem(dkey(x.id)); } catch (e) {} return `<button data-act="p-switch" data-id="${esc(x.id)}" aria-current="${x.id === P.active}"><span class="wi">${esc(((x.name || 'Я').trim()[0] || 'Я').toUpperCase())}</span><span><b>${esc(x.name || 'Без имени')}</b><small>${x.id === P.active ? 'открыт сейчас' : has ? 'протокол загружен' : 'протокол ещё не загружен'}</small></span></button>`; }).join('');
+}
+function switchTo(id) { P.active = id; saveP(); draft = null; open = {}; load(); show(S ? 'today' : 'start'); $('pdlg').hidden = true; }
 let saveTimer = 0;
 function save() {
   S.updatedAt = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(dkey(P.active), JSON.stringify(S)); } catch (e) {}
+  if (S.name && curP().name !== S.name) { curP().name = S.name; saveP(); renderWho(); }
   clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 1500);
 }
 
@@ -562,7 +586,7 @@ function fromText(text, ocr) {
   startReview(r.items.map(normItem), ocr ? 'Текст распознан с фото – проверьте особенно внимательно все цифры и единицы измерения.' : '', r.settings);
 }
 function startReview(items, note, settings) {
-  const base = S ? JSON.parse(JSON.stringify(S)) : { name: '', start: today(), pause: 3, gap: 2, log: {} };
+  const base = S ? JSON.parse(JSON.stringify(S)) : { name: curP().name || '', start: today(), pause: 3, gap: 2, log: {} };
   base.day = { ...DAY, ...(base.day || {}) }; (base.items || []).forEach(i => { for (const k of ['when', 'purpose', 'notes', 'inter', 'courseNote']) i[k] = i[k] || ''; if (i.manualTime == null) i.manualTime = true; }); if (settings && settings.pause != null && !S) base.pause = settings.pause;
   draft = { ...base, items: items || base.items };
   if (items && S) draft.items.forEach(n => { const old = S.items.find(o => o.name && o.name.toLowerCase() === n.name.toLowerCase()); if (old) n.id = old.id; });
@@ -803,8 +827,8 @@ function icsText() {
   for (const it of S.items) {
     const end = endOf(it) || addDays(it.start, 60), last = addDays(end, -1).replace(/-/g, '');
     it.slots.forEach((t, i) => {
-      L.push('BEGIN:VEVENT', 'UID:' + it.id + '-' + i + '@plan-dobavki', 'DTSTAMP:' + stamp, 'DTSTART:' + it.start.replace(/-/g, '') + 'T' + t.replace(':', '') + '00', 'DURATION:PT10M',
-        'RRULE:FREQ=DAILY;INTERVAL=' + (it.interval || 1) + ';UNTIL=' + last + 'T235959', 'SUMMARY:' + e(it.name + (it.dose ? ' – ' + it.dose : '')), 'DESCRIPTION:' + e(it.method || ''),
+      L.push('BEGIN:VEVENT', 'UID:' + P.active + '-' + it.id + '-' + i + '@plan-dobavki', 'DTSTAMP:' + stamp, 'DTSTART:' + it.start.replace(/-/g, '') + 'T' + t.replace(':', '') + '00', 'DURATION:PT10M',
+        'RRULE:FREQ=DAILY;INTERVAL=' + (it.interval || 1) + ';UNTIL=' + last + 'T235959', 'SUMMARY:' + e((P.list.length > 1 && curP().name ? curP().name + ': ' : '') + it.name + (it.dose ? ' – ' + it.dose : '')), 'DESCRIPTION:' + e(it.method || ''),
         'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('Пора принять: ' + it.name), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
     });
   }
@@ -832,13 +856,13 @@ async function initCloud() {
     cloud = ref;
     if (snap.exists && !snap.metadata?.fromCache) {
       const r = JSON.parse(snap.data().json || 'null');
-      if (r && (!S || (r.updatedAt || 0) > (S.updatedAt || 0))) { S = r; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (view !== 'review') show(view === 'start' ? 'today' : view); }
+      if (P.active === 'p1' && r && (!S || (r.updatedAt || 0) > (S.updatedAt || 0))) { S = r; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (view !== 'review') show(view === 'start' ? 'today' : view); }
       else if (S) pushCloud();
     } else if (S && snap.exists === false && !snap.metadata?.fromCache) pushCloud();
   } catch (e) { cloud = null; }
 }
 let pushing = false;
-async function pushCloud() { if (!cloud || !S || pushing) return; pushing = true; try { await cloud.set({ json: JSON.stringify(S), updatedAt: S.updatedAt }); } catch (e) {} pushing = false; }
+async function pushCloud() { if (!cloud || !S || pushing || P.active !== 'p1') return; pushing = true; try { await cloud.set({ json: JSON.stringify(S), updatedAt: S.updatedAt }); } catch (e) {} pushing = false; }
 
 // ---------- события ----------
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
@@ -881,7 +905,12 @@ document.addEventListener('click', async ev => {
   else if (a === 'ics') download('guide-me.ics', icsText(), 'text/calendar', 'icsNote');
   else if (a === 'backup') download('guide-me-kopiya.json', JSON.stringify(S), 'application/json', 'bkNote');
   else if (a === 'notify') { try { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Уведомления включены' : 'Браузер не разрешил уведомления – используйте календарь телефона'); } catch (e) { toast('Здесь уведомления недоступны – используйте календарь телефона'); } renderSet(); }
-  else if (a === 'reset') { if (await ask('Удалить протокол и все отметки о приёме на этом устройстве?')) { S = null; try { localStorage.removeItem(KEY); } catch (e) {} if (cloud) try { await cloud.delete(); } catch (e) {} show('start'); } }
+  else if (a === 'reset') { if (await ask('Удалить протокол и все отметки о приёме на этом устройстве?')) { S = null; try { localStorage.removeItem(dkey(P.active)); } catch (e) {} if (cloud && P.active === 'p1') try { await cloud.delete(); } catch (e) {} if (P.list.length > 1) { P.list = P.list.filter(x => x.id !== P.active); P.active = P.list[0].id; saveP(); load(); show(S ? 'today' : 'start'); } else show('start'); renderWho(); } }
+  else if (a === 'profiles') { renderProfiles(); $('pNew').value = ''; $('pdlg').hidden = false; }
+  else if (a === 'p-close') $('pdlg').hidden = true;
+  else if (a === 'p-switch') { if (b.dataset.id !== P.active) { switchTo(b.dataset.id); toast('Профиль: ' + (curP().name || 'без имени')); } else $('pdlg').hidden = true; }
+  else if (a === 'p-quick') { $('pNew').value = b.textContent; $('pNew').focus(); }
+  else if (a === 'p-add') { const n = $('pNew').value.trim(); if (!n) { $('pNew').focus(); return; } const id = 'p' + Date.now().toString(36); P.list.push({ id, name: n }); saveP(); switchTo(id); toast('Добавлен профиль: ' + n); }
 });
 $('rvList').addEventListener('input', ev => {
   const el = ev.target, card = el.closest('[data-k]'); if (!card) return; const it = draft.items[+card.dataset.k], f = el.dataset.f;
