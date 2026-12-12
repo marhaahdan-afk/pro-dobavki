@@ -82,6 +82,8 @@ textarea{min-height:110px;resize:vertical}
 .shot{width:64px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .how-up{text-align:left;margin:14px 0 18px;padding:0;list-style:none;counter-reset:u;display:grid;gap:10px}.how-up li{position:relative;padding-left:38px;counter-increment:u;font-size:15px;line-height:1.45}.how-up li::before{content:counter(u);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--onGreen);display:grid;place-items:center;font-size:13px;font-weight:700}
 .shot-help{margin-top:12px;text-align:left}.shot-help summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--acc);text-align:center;min-height:32px}.shot-help p{margin:6px 0;font-size:14px}
+.qmode{font-size:20px!important;margin:22px 0 10px}.modes{display:grid;gap:10px}.mode{all:unset;cursor:pointer;display:block;padding:14px 16px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow)}.mode b{display:block;font-size:16px}.mode span{display:block;font-size:13.5px;color:var(--soft);margin-top:3px}.mode[aria-checked=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card))}.mode[aria-checked=true] b::after{content:" ✓";color:var(--acc)}.mode:focus-visible{outline:3px solid var(--acc)}
+.author{display:flex;gap:14px;align-items:flex-start}.author .av{flex:none;width:56px;height:56px;border-radius:50%;background:#25402F;display:grid;place-items:center}.author h3{margin:0;font-size:17px}.author p{margin:6px 0 0;font-size:14.5px}
 .kinds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .steps{display:grid;gap:10px;margin:22px 0;padding:0;list-style:none;counter-reset:s}
 .steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage);display:grid;place-items:center;font-weight:600;font-size:14px}
@@ -94,11 +96,16 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
     <p>Загрузите протокол, который вы получили от специалиста. Приложение покажет, что и как принимать сегодня, сколько осталось до конца каждого курса, и напомнит о пропущенных приёмах.</p>
   </div>
   <div class="card install" id="installStart" hidden style="margin-top:16px"><b>Совет:</b> сначала установите Guide Me на экран телефона – в настройках есть короткая инструкция. <button class="btn ghost small" data-go="set" style="margin-top:8px">Как установить</button></div>
+  <h2 class="qmode">Чей у вас протокол?</h2>
+  <div class="modes" role="radiogroup" aria-label="Чей у вас протокол">
+    <button class="mode" data-act="mode" data-m="mm" role="radio" aria-checked="true"><b>Протокол Мархи Муртазовой</b><span>С поддержкой ассистента и рекомендациями автора</span></button>
+    <button class="mode" data-act="mode" data-m="other" role="radio" aria-checked="false"><b>Протокол другого специалиста</b><span>Или свои добавки – все функции приложения работают так же</span></button>
+  </div>
   <div class="drop" id="drop">
     <h2>Загрузите протокол</h2>
     <ol class="how-up">
       <li><b>Откройте протокол</b>, который вам прислали.</li>
-      <li><b>Пролистайте в конец.</b> На последних страницах – добавки и витамины по этапам и схема Виоргонов.</li>
+      <li id="upStep2"><b>Пролистайте в конец.</b> На последних страницах – добавки и витамины по этапам и схема Виоргонов.</li>
       <li><b>Сделайте скриншоты</b> этих страниц – столько, сколько нужно, чтобы попали все добавки.</li>
       <li><b>Нажмите «Выбрать файл»</b> и отметьте все эти скриншоты.</li>
     </ol>
@@ -134,8 +141,9 @@ input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in s
     <div class="g3 top3">
       <div><label class="f" for="cStart">Начало протокола</label><input type="date" id="cStart"></div>
       <div><label class="f" for="cPause">Пауза между добавками, дней</label><input type="number" id="cPause" min="0" max="14"></div>
-      <div><label class="f" for="cGap">Следующий этап через, мес.</label><input type="number" id="cGap" min="0" max="12"></div>
+      <div id="gapBox"><label class="f" for="cGap">Следующий этап через, мес.</label><input type="number" id="cGap" min="0" max="12"></div>
     </div>
+    <div id="specBox" hidden class="g2"><div><label class="f" for="cSpec">Ваш специалист (необязательно)</label><input type="text" id="cSpec" placeholder="Имя специалиста"></div><div><label class="f" for="cSpecC">Как с ним связаться</label><input type="text" id="cSpecC" placeholder="Телефон, Telegram или сайт"></div></div>
     <label class="f">Ваш режим дня – по нему приложение распределит время приёма</label>
     <div class="g3 day"><div><label class="f" for="dW">Подъём</label><input type="time" id="dW" data-d="wake"></div><div><label class="f" for="dB">Завтрак</label><input type="time" id="dB" data-d="breakfast"></div><div><label class="f" for="dL">Обед</label><input type="time" id="dL" data-d="lunch"></div><div><label class="f" for="dD">Ужин</label><input type="time" id="dD" data-d="dinner"></div><div><label class="f" for="dS">Сон</label><input type="time" id="dS" data-d="sleep"></div></div>
     <p class="issues" id="rvWarn" hidden style="margin-top:12px"></p>
@@ -210,7 +218,8 @@ input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in s
   <div class="card rise thought" id="thought"></div>
   <div id="tdAlerts"></div>
   <div id="tdSlots" class="tl"></div>
-  <div class="card rise" style="margin-top:28px"><h2 class="serif" style="font-size:24px;margin-bottom:4px">Есть вопрос по протоколу?</h2><div class="contacts"></div></div>
+  <div class="card rise ask" style="margin-top:28px"></div>
+  <div class="card rise authorCard" style="margin-top:14px"></div>
 </section>
 
 <style>
@@ -276,12 +285,8 @@ input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in s
     <div class="row"><button class="btn ghost small" data-act="backup">Сохранить копию</button><label class="btn ghost small" for="restore">Восстановить из копии</label><input id="restore" type="file" accept=".json,application/json" hidden></div>
     <p class="muted" id="bkNote" hidden></p>
   </div>
-  <div class="card"><h2>О приложении</h2>
-    <p><b>Guide Me</b> by Марха Муртазова – авторская система сопровождения. От рекомендаций до выполнения.</p>
-    <p class="muted">Марха Муртазова – специалист по немедикаментозному оздоровлению.</p>
-  </div>
-  <div class="card"><h2>Вопросы по протоколу</h2>
-    <div class="contacts"></div>
+  <div class="card authorCard"></div>
+  <div class="card"><div class="ask"></div>
     <p class="muted">Приложение помогает соблюдать протокол и не заменяет консультацию врача. Не меняйте дозировки и не добавляйте новые добавки без согласования со специалистом.</p>
   </div>
   <div class="row" style="margin-top:18px"><button class="btn ghost small" data-act="reset">Удалить данные этого профиля</button></div>
@@ -466,7 +471,8 @@ function autoSchedule(st) {
       if (!it.delayMonths && it.start > last) last = it.start;
       cur = addDays(it.start, p);
     }
-    begin = addMonths(last, g);
+    if (st.mode === 'other') { const ends = st.items.filter(i => i.stage === sg && !i.delayMonths).map(i => endOf(i) || i.start); begin = ends.reduce((m, x) => x > m ? x : m, last); }
+    else begin = addMonths(last, g);
   }
 }
 function stageInfo() {
@@ -481,6 +487,7 @@ function stageInfo() {
 }
 function stageText(k, info) {
   const prev = info[k - 1], cur = info[k], g = Number(S.gap) || 0;
+  if (S.mode === 'other') return `Этап ${cur.sg} начинается после окончания курсов этапа ${prev.sg} – с <b>${esc(fmt(cur.first))}</b>.`;
   return `Этап ${cur.sg} начинается через ${plural(g, UNITS.month)} не от первого дня протокола, а от дня, когда введена <b>последняя добавка этапа ${prev.sg}</b> – «${esc(prev.lastItem.name)}», ${esc(fmt(prev.lastItem.start))}. Поэтому этап ${cur.sg} – с <b>${esc(fmt(cur.first))}</b>.`;
 }
 const DAY = { wake: '07:00', breakfast: '08:00', lunch: '13:00', dinner: '19:00', sleep: '22:30' };
@@ -588,7 +595,8 @@ function fromText(text, ocr) {
   startReview(r.items.map(normItem), ocr ? 'Текст распознан с фото – проверьте особенно внимательно все цифры и единицы измерения.' : '', r.settings);
 }
 function startReview(items, note, settings) {
-  const base = S ? JSON.parse(JSON.stringify(S)) : { name: curP().name || '', start: today(), pause: 3, gap: 2, log: {} };
+  const base = S ? JSON.parse(JSON.stringify(S)) : { name: curP().name || '', start: today(), pause: pendingMode === 'mm' ? 3 : 0, gap: 2, log: {}, mode: pendingMode };
+  base.mode = base.mode || 'mm';
   base.day = { ...DAY, ...(base.day || {}) }; (base.items || []).forEach(i => { for (const k of ['when', 'purpose', 'notes', 'inter', 'courseNote']) i[k] = i[k] || ''; if (i.manualTime == null) i.manualTime = true; }); if (settings && settings.pause != null && !S) base.pause = settings.pause;
   draft = { ...base, items: items || base.items };
   if (items && S) draft.items.forEach(n => { const old = S.items.find(o => o.name && o.name.toLowerCase() === n.name.toLowerCase()); if (old) n.id = old.id; });
@@ -601,13 +609,15 @@ function show(v) {
   for (const s of ['start', 'review', 'today', 'course', 'plan', 'set']) $('v-' + s).hidden = s !== v;
   $('fact').classList.remove('show'); document.body.classList.add('anim'); clearTimeout(show.t); show.t = setTimeout(() => document.body.classList.remove('anim'), 1200);
   $('nav').hidden = !S || v === 'review' || v === 'start';
+  renderAsk();
   document.querySelectorAll('#nav button').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   ({ review: renderReview, today: renderToday, course: renderCourse, plan: renderPlan, set: renderSet }[v] || (() => {}))();
   scrollTo(0, 0);
 }
 function renderReview() {
-  const d = draft; $('cName').value = d.name || ''; $('cStart').value = d.start; $('cPause').value = d.pause; $('cGap').value = d.gap; $('rvOk').checked = false; $('rvSave').disabled = true;
-  const extra = $('rvNote').dataset.extra; $('rvHint').textContent = 'Добавки вводятся по одной с паузой. Следующий этап начинается через указанный срок после введения последней добавки предыдущего этапа. Даты можно поменять у каждой добавки.' + (extra ? ' ' + extra : '');
+  const d = draft, other = d.mode === 'other'; $('gapBox').hidden = other; $('specBox').hidden = !other; $('cSpec').value = d.spec || ''; $('cSpecC').value = d.specC || '';
+  $('cName').value = d.name || ''; $('cStart').value = d.start; $('cPause').value = d.pause; $('cGap').value = d.gap; $('rvOk').checked = false; $('rvSave').disabled = true;
+  const extra = $('rvNote').dataset.extra; $('rvHint').textContent = other ? 'Если в вашем протоколе добавки вводятся постепенно, укажите паузу в днях; 0 – все начинаются в один день. Следующий этап начинается после окончания курсов предыдущего. Даты можно поменять у каждой добавки.' + (extra ? ' ' + extra : '') : 'Добавки вводятся по одной с паузой. Следующий этап начинается через указанный срок после введения последней добавки предыдущего этапа. Даты можно поменять у каждой добавки.' + (extra ? ' ' + extra : '');
   autoSchedule(d); distribute(d);
   $('rvWarn').hidden = !d.warn; $('rvWarn').textContent = d.warn || '';
   document.querySelectorAll('[data-d]').forEach(x => x.value = d.day[x.dataset.d]);
@@ -724,11 +734,48 @@ const GENERAL = ['Жирорастворимые витамины A, D, E и K �
 const HEALTH = ['Слизистая кишечника обновляется примерно каждые 3–5 дней – одна из самых быстро обновляющихся тканей тела.', 'В стенках кишечника больше нервных клеток, чем в спинном мозге, – поэтому его называют «вторым мозгом».', 'Большая часть серотонина в организме вырабатывается в кишечнике.', 'Значительная часть клеток иммунной системы находится в стенке кишечника.', 'Красные кровяные клетки живут около 120 дней – поэтому восполнение железа и обновление крови занимает месяцы.', 'Кожа полностью обновляется примерно за месяц.', 'Волосы растут примерно на 1 см в месяц, ногти на руках – примерно на 3 мм.', 'Кости постоянно обновляются: скелет взрослого человека заменяется новым примерно за 10 лет.', 'Желудок вырабатывает около 1,5–2 литров желудочного сока в сутки.', 'Пищеварение начинается во рту: в слюне есть фермент, который расщепляет крахмал. Поэтому так важно тщательно пережёвывать.', 'В спокойной обстановке еда переваривается лучше: стресс снижает выработку слюны и желудочного сока.', 'Прогулка 10–15 минут после еды помогает мышцам забрать глюкозу из крови и смягчает скачок сахара.', 'Во время сна мозг активнее очищается от продуктов обмена.', 'Мелатонин вырабатывается в темноте – яркий свет экрана вечером тормозит его выработку.', 'Утренний дневной свет помогает настроить внутренние часы организма и облегчает засыпание вечером.', 'Тело взрослого человека примерно на 60% состоит из воды.', 'Даже небольшое обезвоживание – 1–2% от массы тела – может снижать внимание и концентрацию.', 'Сердце за сутки делает около 100 тысяч ударов.', 'Печень вырабатывает желчь непрерывно, а желчный пузырь выпускает её порциями – в ответ на еду.', 'Мышцы – самый большой «склад» для глюкозы: чем больше двигаемся, тем легче организму держать сахар в норме.'];
 const SLEEP = ['Лучше ложиться до 22:30 – так легче попасть в естественный ритм выработки мелатонина.', 'Сон в полной темноте помогает выработке мелатонина – подойдут плотные шторы или маска для сна.', 'За 1,5–2 часа до сна лучше убрать телефон и телевизор: яркий свет экрана тормозит выработку мелатонина.', 'В прохладной спальне засыпать легче – около 18–20 °C.', 'Ложиться и вставать в одно и то же время – самый простой способ настроить внутренние часы организма.', 'Плотный ужин прямо перед сном мешает спать: лучше ужинать за 2–3 часа до сна.', 'Во время глубокого сна организм восстанавливает ткани и выделяет гормон роста.', 'Во время сна мозг активнее очищается от продуктов обмена – сон буквально «уборка» для мозга.', 'Недосып усиливает аппетит и тягу к сладкому на следующий день.', 'Проветрить спальню перед сном – простой способ спать крепче.'];
 const GENERAL_CAPS = ['Капсулы и таблетки лучше запивать достаточным количеством воды – так они легче проходят по пищеводу.'];
+// Интересные факты об организме – время от времени после отметки приёма (своими словами, по мотивам научно-популярных тем)
+const BODY = [
+ ['Кишечник', 'Внутренняя поверхность кишечника благодаря складкам и ворсинкам составляет около 30 квадратных метров – как пол небольшой квартиры.'],
+ ['Кишечник', 'Бактерий в кишечнике примерно столько же, сколько клеток во всём нашем теле.'],
+ ['Кишечник', 'Урчание в животе между едой – часто это «уборка»: волны сокращений проталкивают остатки пищи дальше по кишечнику.'],
+ ['Кишечник', 'У кишечника своя нервная система – она может управлять пищеварением почти самостоятельно, без команд мозга.'],
+ ['Кишечник', 'Кишечник и мозг связаны блуждающим нервом, и большая часть сигналов по нему идёт от кишечника к мозгу, а не наоборот.'],
+ ['Кишечник', 'Желудочный сок по кислотности сравним с лимонным соком и даже кислее – он уничтожает большую часть микробов, попавших с едой.'],
+ ['Кишечник', 'Пища проходит весь путь по пищеварительному тракту в среднем за 1–3 суток.'],
+ ['Кишечник', 'Тонкая кишка – самая длинная часть пищеварительного тракта: обычно 5–7 метров.'],
+ ['Кишечник', 'Клетчатка – еда для полезных бактерий. Они превращают её в вещества, которыми питаются клетки толстой кишки.'],
+ ['Кишечник', 'Пищевод входит в желудок не сверху, а немного сбоку – это помогает удерживать содержимое желудка на месте.'],
+ ['Кишечник', 'Учёные предполагают, что аппендикс служит «запасником» полезных бактерий, из которого кишечник заселяется после болезни.'],
+ ['Кишечник', 'Квашеная капуста, кефир и другие ферментированные продукты содержат живые полезные бактерии.'],
+ ['Кишечник', 'Если в туалете поставить ноги на небольшую подставку, угол кишки выпрямляется и опорожнение проходит легче.'],
+ ['Сердце', 'Сердце начинает биться в первые недели внутриутробного развития – задолго до рождения.'],
+ ['Сердце', 'За жизнь сердце совершает около 2,5–3 миллиардов ударов.'],
+ ['Сердце', 'За сутки сердце перекачивает около 7 тысяч литров крови.'],
+ ['Сердце', 'У сердца свой «водитель ритма» – синусовый узел. Он задаёт ритм сам, даже без команд нервной системы.'],
+ ['Сердце', 'Размер сердца – примерно с кулак его владельца.'],
+ ['Сердце', 'Общая длина кровеносных сосудов человека, по разным оценкам, – десятки тысяч километров.'],
+ ['Сердце', 'Сердце не только насос: оно вырабатывает гормон, который помогает регулировать давление и выведение соли.'],
+ ['Сердце', 'На вдохе пульс чуть ускоряется, на выдохе – замедляется. Это нормально и говорит о гибкой работе нервной системы.'],
+ ['Сердце', 'Медленное дыхание с длинным выдохом успокаивает сердце – через блуждающий нерв.'],
+ ['Сердце', 'Регулярная ходьба тренирует сердце: у тренированных людей пульс в покое обычно ниже.'],
+ ['Кожа', 'Кожа – самый большой орган человека: у взрослого её площадь около 2 квадратных метров.'],
+ ['Кожа', 'Каждую минуту мы теряем десятки тысяч отмерших клеток кожи – на их место приходят новые.'],
+ ['Кожа', 'На коже живут миллиарды бактерий – собственная микрофлора, которая защищает от вредных микробов.'],
+ ['Кожа', 'Здоровая кожа слегка кислая – эта «кислотная мантия» защищает её. Слишком щелочное мыло может её нарушать.'],
+ ['Кожа', 'Отпечатки пальцев формируются ещё до рождения и не меняются всю жизнь.'],
+ ['Кожа', 'Самая тонкая кожа – на веках, около половины миллиметра; самая толстая – на пятках.'],
+ ['Кожа', 'Мурашки – наследство предков: крошечная мышца поднимает волосок, чтобы сохранить тепло.'],
+ ['Кожа', 'Пальцы морщинятся в воде по команде нервной системы – учёные считают, что так лучше держать мокрые предметы.'],
+ ['Кожа', 'Пот почти не пахнет: запах появляется, когда его разлагают бактерии на коже.']
+];
+let tickN = 0;
 const factShown = {};
 function showFact(it, slot) {
   const t = today(), evening = toMin(it.slots[slot] || '00:00') >= 18 * 60 || /вечер|сном/i.test(it.labels[slot] || ''), key = t + it.id + (evening ? 'e' : '');
   if (factShown[key]) return; factShown[key] = 1;
   if (evening) { $('factT').textContent = 'Перед сном'; $('factX').textContent = SLEEP[(diff('2026-01-01', t) % SLEEP.length + SLEEP.length) % SLEEP.length]; const f = $('fact'); f.classList.add('show'); clearTimeout(showFact.t); showFact.t = setTimeout(() => f.classList.remove('show'), 7000); return; }
+  if (tickN++ % 3 === 2) { const bf = BODY[(diff('2026-01-01', t) * 7 + tickN) % BODY.length]; $('factT').textContent = 'Интересный факт · ' + bf[0]; $('factX').textContent = bf[1]; const f = $('fact'); f.classList.add('show'); clearTimeout(showFact.t); showFact.t = setTimeout(() => f.classList.remove('show'), 8000); return; }
   const own = FACTS.filter(f => f[0].test(it.name)).flatMap(f => f[1]), pool = own.length ? own : GENERAL.concat(HEALTH, formOf(it) === 'caps' ? GENERAL_CAPS : []);
   $('factT').textContent = own.length ? 'Знаете ли вы? · ' + it.name.replace(/\s*\(.*$/, '').replace(/^комплекс\s*/i, '').replace(/[«»]/g, '') : 'Знаете ли вы?';
   $('factX').textContent = pool[(diff('2026-01-01', t) + it.id.charCodeAt(0)) % pool.length];
@@ -829,7 +876,7 @@ function renderPlan() {
   const nowX = t >= a && t <= b ? diff(a, t) / span * 100 : null;
   const stages = [...new Set(S.items.map(i => i.stage))].sort((x, y) => (x || 99) - (y || 99));
   const info = stageInfo(), g = Number(S.gap) || 0;
-  const explain = info.length > 1 ? `<div class="card rise" style="margin-top:16px;border-left:5px solid var(--acc)"><h2 class="serif" style="font-size:24px">Как считается переход на следующий этап</h2>
+  const explain = info.length > 1 && S.mode !== 'other' ? `<div class="card rise" style="margin-top:16px;border-left:5px solid var(--acc)"><h2 class="serif" style="font-size:24px">Как считается переход на следующий этап</h2>
     <p style="margin:8px 0">Добавки вводятся по одной, раз в ${plural(Number(S.pause) || 0, DAYS)}. Поэтому ${plural(g, UNITS.month)} до следующего этапа отсчитываются <b>не от первого дня протокола</b>, а <b>от дня введения последней добавки</b> этапа.</p>
     ${info.slice(1).map((x, k) => `<div class="flow"><span><i></i>Начало этапа ${info[k].sg}<b>${esc(fmt(info[k].first))}</b></span><span><i></i>Последняя добавка: ${esc(info[k].lastItem.name)}<b>${esc(fmt(info[k].lastItem.start))}</b></span><span class="gap">+ ${plural(g, UNITS.month)}</span><span class="end"><i></i>Этап ${x.sg}<b>${esc(fmt(x.first))}</b></span></div>`).join('')}
     <p class="muted" style="margin:10px 0 0">Если вы ввели добавку позже плана, поменяйте дату её начала в разделе «Добавки» – даты следующих добавок и этапа пересчитаются сами.</p></div>` : '';
@@ -916,6 +963,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'parse-paste') fromText($('paste').value, false);
   else if (a === 'ocr-shots') { const f = shots; shots = []; renderShots(); handleFiles(f); }
   else if (a === 'clear-shots') { shots = []; renderShots(); }
+  else if (a === 'mode') { pendingMode = b.dataset.m; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x === b)); $('upStep2').innerHTML = pendingMode === 'mm' ? '<b>Пролистайте в конец.</b> На последних страницах – добавки и витамины по этапам и схема Виоргонов.' : '<b>Найдите список добавок</b> – что, сколько и как долго принимать.'; }
   else if (a === 'manual') startReview([normItem({ name: '' })]);
   else if (a === 'demo') { fromText(DEMO, false); $('rvNote').dataset.extra = 'Это пример для знакомства с приложением, а не рекомендация.'; renderReview(); }
   else if (a === 'add-item') { draft.items.push(normItem({ stage: draft.items.filter(i => i.stage).at(-1)?.stage || 1 })); renderReview(); }
@@ -959,6 +1007,7 @@ $('rvList').addEventListener('change', ev => {
   else if (f === 'when' || f === 'method') { if (!it.manualTime) { distribute(draft); card.querySelectorAll('[data-f=slot]').forEach((x, j) => x.value = it.slots[j]); } }
   readyToSave();
 });
+for (const id of ['cSpec', 'cSpecC']) $(id).addEventListener('change', () => { draft[id === 'cSpec' ? 'spec' : 'specC'] = $(id).value.trim(); });
 for (const [id, f] of [['cName', 'name'], ['cStart', 'start'], ['cPause', 'pause'], ['cGap', 'gap']]) $(id).addEventListener('change', () => { draft[f] = $(id).value || draft[f]; if (f !== 'name') { draft.items.forEach(i => i.manual = false); renderReview(); } });
 $('rvOk').addEventListener('change', readyToSave);
 $('factX2').addEventListener('click', () => $('fact').classList.remove('show'));
@@ -992,8 +1041,17 @@ setInterval(() => {
 let lastDay = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && today() !== lastDay) { lastDay = today(); if (view === 'today') renderToday(); } });
 
+const AUTHOR = `<h2 class="serif" style="font-size:22px;margin-bottom:10px">Об авторе</h2><div class="author"><span class="av"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 78 V32 L50 60 L78 32 V78" fill="none" stroke="#F6F2EA" stroke-width="7"/><path d="M50 54 C41 47 41 35 50 22 C59 35 59 47 50 54 Z" fill="#E8956B"/></svg></span><div><h3>Марха Муртазова</h3><p class="muted" style="margin-top:2px">Специалист по немедикаментозному оздоровлению, автор системы сопровождения Guide Me</p><p>Помогает восстановить самочувствие через питание, добавки, сон и безопасный быт. Автор методички «Безопасный дом» – практического руководства для семьи.</p></div></div><div class="contacts" style="margin-top:12px"><a href="https://markhamurtazova.ru" target="_blank" rel="noopener"><i>www</i><span style="color:inherit;font-size:15px;font-weight:600">Сайт<span>markhamurtazova.ru – узнать больше и записаться</span></span></a><a href="https://t.me/markhamurtazova" target="_blank" rel="noopener"><i>TG</i><span style="color:inherit;font-size:15px;font-weight:600">Telegram-канал<span>Полезное о здоровье и быте</span></span></a></div>`;
+function renderAsk() {
+  const other = S && S.mode === 'other';
+  const html = other ? `<h2 class="serif" style="font-size:22px;margin-bottom:4px">Вопросы по протоколу</h2><p style="margin:6px 0 0">Задавайте их специалисту, который составил ваш протокол.</p>${S.spec || S.specC ? `<div class="contacts"><a ${/^(https?:|t\.me|@)/i.test(S.specC || '') ? `href="${esc(/^https?:/i.test(S.specC) ? S.specC : 'https://t.me/' + S.specC.replace(/^@|^t\.me\//i, ''))}" target="_blank" rel="noopener"` : /^[+\d][\d\s()-]{6,}$/.test(S.specC || '') ? `href="tel:${esc(S.specC.replace(/[^+\d]/g, ''))}"` : ''}><i>✆</i><span style="color:inherit;font-size:15px;font-weight:600">${esc(S.spec || 'Ваш специалист')}<span>${esc(S.specC || 'контакт не указан')}</span></span></a></div>` : '<p class="muted">Имя и контакт специалиста можно указать в «Настройках» → «Изменить добавки».</p>'}<p class="muted" style="margin-top:10px">Приложение помогает соблюдать протокол и не заменяет консультацию врача.</p>`
+    : `<h2 class="serif" style="font-size:22px;margin-bottom:4px">Есть вопрос по протоколу?</h2><div class="contacts">${CONTACTS.map(c => `<a href="${c[3]}" target="_blank" rel="noopener"><i>${c[0]}</i><span style="color:inherit;font-size:15px;font-weight:600">${c[1]}<span>${c[2]}</span></span></a>`).join('')}</div><p class="muted" style="margin-top:10px">Приложение помогает соблюдать протокол и не заменяет консультацию врача. Не меняйте дозировки и не добавляйте новые добавки без согласования со специалистом.</p>`;
+  document.querySelectorAll('.ask').forEach(el => el.innerHTML = html);
+  document.querySelectorAll('.authorCard').forEach(el => el.innerHTML = AUTHOR);
+}
+let pendingMode = 'mm';
 const CONTACTS = [['TG', 'Ассистент в Telegram', 'Вопросы по приёму и самочувствию – ассистент всегда на связи', 'https://t.me/markhamurtazova_team'], ['TG', 'Telegram-канал', 't.me/markhamurtazova', 'https://t.me/markhamurtazova'], ['www', 'Сайт', 'markhamurtazova.ru', 'https://markhamurtazova.ru'], ['★', 'Оставить отзыв', 'на ПроДокторов', 'https://prodoctorov.ru/groznyy/vrach/1351136-murtazova/']];
-document.querySelectorAll('.contacts').forEach(el => el.innerHTML = CONTACTS.map(c => `<a href="${c[3]}" target="_blank" rel="noopener"><i>${c[0]}</i><span style="color:inherit;font-size:15px;font-weight:600">${c[1]}<span>${c[2]}</span></span></a>`).join(''));
+if (0) document.querySelectorAll('.contacts').forEach(el => el.innerHTML = CONTACTS.map(c => `<a href="${c[3]}" target="_blank" rel="noopener"><i>${c[0]}</i><span style="color:inherit;font-size:15px;font-weight:600">${c[1]}<span>${c[2]}</span></span></a>`).join(''));
 // ---------- приложение на телефоне ----------
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
