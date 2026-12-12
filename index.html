@@ -278,7 +278,7 @@ input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in s
     <div class="row"><button class="btn ghost small" data-act="profiles">+ Добавить ребёнка или члена семьи</button></div>
   </div>
   <div class="card"><h2>Протокол</h2>
-    <p>Если специалист прислал новый протокол или вы нашли неточность – измените список. Отметки о приёме сохранятся.</p>
+    <p>Если специалист прислал новый протокол или вы нашли неточность – измените список. Отметки о приёме сохранятся.</p><p>Чтобы выбрать, чей протокол – Мархи Муртазовой или другого специалиста, нажмите «Загрузить новый протокол».</p>
     <div class="row"><button class="btn small" data-act="edit">Изменить добавки</button><button class="btn ghost small" data-act="add-own">+ Своё средство</button><button class="btn ghost small" data-act="new-protocol">Загрузить новый протокол</button></div>
   </div>
   <div class="card"><h2>Копия данных</h2>
@@ -597,7 +597,7 @@ function fromText(text, ocr) {
 }
 function startReview(items, note, settings) {
   const base = S ? JSON.parse(JSON.stringify(S)) : { name: curP().name || '', start: today(), pause: pendingMode === 'mm' ? 3 : 0, gap: 2, log: {}, mode: pendingMode };
-  base.mode = base.mode || 'mm';
+  base.mode = items ? pendingMode : (base.mode || 'mm');
   base.day = { ...DAY, ...(base.day || {}) }; (base.items || []).forEach(i => { for (const k of ['when', 'purpose', 'notes', 'inter', 'courseNote']) i[k] = i[k] || ''; if (i.manualTime == null) i.manualTime = true; }); if (settings && settings.pause != null && !S) base.pause = settings.pause;
   draft = { ...base, items: items || base.items };
   if (items && S) draft.items.forEach(n => { const old = S.items.find(o => o.name && o.name.toLowerCase() === n.name.toLowerCase()); if (old) n.id = old.id; });
@@ -1093,7 +1093,7 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'cancel-review') { draft = null; show(S ? 'set' : 'start'); }
   else if (a === 'edit') startReview(null);
-  else if (a === 'new-protocol') { draft = null; show('start'); $('nav').hidden = false; }
+  else if (a === 'new-protocol') { draft = null; pendingMode = (S && S.mode) || 'mm'; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x.dataset.m === pendingMode)); show('start'); $('nav').hidden = false; }
   else if (a === 'ics') download('guide-me.ics', icsText(), 'text/calendar', 'icsNote');
   else if (a === 'backup') download('guide-me-kopiya.json', JSON.stringify(S), 'application/json', 'bkNote');
   else if (a === 'notify') { try { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Уведомления включены' : 'Браузер не разрешил уведомления – используйте календарь телефона'); } catch (e) { toast('Здесь уведомления недоступны – используйте календарь телефона'); } renderSet(); }
