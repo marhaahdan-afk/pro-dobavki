@@ -102,6 +102,13 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
     <button class="mode" data-act="mode" data-m="mm" role="radio" aria-checked="true"><b>Протокол Мархи Муртазовой</b><span>С поддержкой ассистента и рекомендациями автора</span></button>
     <button class="mode" data-act="mode" data-m="other" role="radio" aria-checked="false"><b>Протокол другого специалиста</b><span>Или свои добавки – все функции приложения работают так же</span></button>
   </div>
+  <div class="card other-note" id="otherNote" hidden style="margin-top:14px;border-left:5px solid var(--acc)">
+    <h2 style="font-size:18px;margin-bottom:6px">Важно: протокол другого специалиста</h2>
+    <p style="margin:0 0 8px">Каждый специалист оформляет протокол по-своему: по-разному пишет названия, дозировки, сроки, иногда сокращает или пишет от руки. Приложение постарается распознать загруженный файл, но <b>угадать чужой стиль записи полностью невозможно</b>.</p>
+    <p style="margin:0 0 12px"><b>Поэтому один раз вам нужно самостоятельно внести или проверить каждую добавку:</b> название, дозировку, сколько раз в день, когда принимать (до еды, после, перед сном) и срок курса. Это займёт 10–15 минут – дальше приложение будет напоминать и считать всё само.</p>
+    <div class="row"><button class="btn small" data-act="manual">Внести добавки вручную</button></div>
+    <p class="muted" style="margin:10px 0 0">Или загрузите файл ниже – потом обязательно сверьте каждую строку с протоколом и исправьте, где нужно.</p>
+  </div>
   <div class="drop" id="drop">
     <h2>Загрузите протокол</h2>
     <ol class="how-up">
@@ -137,6 +144,7 @@ input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in s
 <section id="v-review" class="rv" hidden>
   <h1>Проверьте добавки</h1>
   <p class="muted" id="rvNote">Сверьте каждую строку с протоколом. Приложение не меняет дозировки – только переносит их из протокола. Строки с пометками проверьте особенно внимательно.</p>
+  <div class="card" id="rvOther" hidden style="margin:10px 0;border-left:5px solid var(--acc)"><b>Проверьте каждую добавку сами.</b> Протоколы разных специалистов пишутся по-разному, поэтому приложение могло что-то распознать неточно или пропустить. Сверьте название, дозировку, сколько раз в день, когда принимать и срок – и исправьте, где нужно. Если чего-то не хватает, добавьте вручную.</div>
   <div class="card">
     <label class="f" for="cName">Как к вам обращаться (необязательно)</label><input type="text" id="cName" autocomplete="given-name">
     <div class="g3 top3">
@@ -616,7 +624,7 @@ function show(v) {
   scrollTo(0, 0);
 }
 function renderReview() {
-  const d = draft, other = d.mode === 'other'; $('gapBox').hidden = other; $('specBox').hidden = !other; $('cSpec').value = d.spec || ''; $('cSpecC').value = d.specC || '';
+  const d = draft, other = d.mode === 'other'; $('rvOther').hidden = !other; $('gapBox').hidden = other; $('specBox').hidden = !other; $('cSpec').value = d.spec || ''; $('cSpecC').value = d.specC || '';
   $('cName').value = d.name || ''; $('cStart').value = d.start; $('cPause').value = d.pause; $('cGap').value = d.gap; $('rvOk').checked = false; $('rvSave').disabled = true;
   const extra = $('rvNote').dataset.extra; $('rvHint').textContent = other ? 'Если в вашем протоколе добавки вводятся постепенно, укажите паузу в днях; 0 – все начинаются в один день. Следующий этап начинается после окончания курсов предыдущего. Даты можно поменять у каждой добавки.' + (extra ? ' ' + extra : '') : 'Добавки вводятся по одной с паузой. Следующий этап начинается через указанный срок после введения последней добавки предыдущего этапа. Даты можно поменять у каждой добавки.' + (extra ? ' ' + extra : '');
   autoSchedule(d); distribute(d);
@@ -1080,7 +1088,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'parse-paste') fromText($('paste').value, false);
   else if (a === 'ocr-shots') { const f = shots; shots = []; renderShots(); handleFiles(f); }
   else if (a === 'clear-shots') { shots = []; renderShots(); }
-  else if (a === 'mode') { pendingMode = b.dataset.m; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x === b)); $('upStep2').innerHTML = pendingMode === 'mm' ? '<b>Пролистайте в конец.</b> На последних страницах – добавки и витамины по этапам и схема Виоргонов.' : '<b>Найдите список добавок</b> – что, сколько и как долго принимать.'; }
+  else if (a === 'mode') { pendingMode = b.dataset.m; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x === b)); $('otherNote').hidden = pendingMode !== 'other'; $('upStep2').innerHTML = pendingMode === 'mm' ? '<b>Пролистайте в конец.</b> На последних страницах – добавки и витамины по этапам и схема Виоргонов.' : '<b>Найдите список добавок</b> – что, сколько и как долго принимать.'; }
   else if (a === 'manual') startReview([normItem({ name: '' })]);
   else if (a === 'demo') { fromText(DEMO, false); $('rvNote').dataset.extra = 'Это пример для знакомства с приложением, а не рекомендация.'; renderReview(); }
   else if (a === 'add-item') { draft.items.push(normItem({ stage: draft.items.filter(i => i.stage).at(-1)?.stage || 1 })); renderReview(); }
@@ -1093,7 +1101,7 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'cancel-review') { draft = null; show(S ? 'set' : 'start'); }
   else if (a === 'edit') startReview(null);
-  else if (a === 'new-protocol') { draft = null; pendingMode = (S && S.mode) || 'mm'; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x.dataset.m === pendingMode)); show('start'); $('nav').hidden = false; }
+  else if (a === 'new-protocol') { draft = null; pendingMode = (S && S.mode) || 'mm'; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x.dataset.m === pendingMode)); $('otherNote').hidden = pendingMode !== 'other'; show('start'); $('nav').hidden = false; }
   else if (a === 'ics') download('guide-me.ics', icsText(), 'text/calendar', 'icsNote');
   else if (a === 'backup') download('guide-me-kopiya.json', JSON.stringify(S), 'application/json', 'bkNote');
   else if (a === 'notify') { try { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Уведомления включены' : 'Браузер не разрешил уведомления – используйте календарь телефона'); } catch (e) { toast('Здесь уведомления недоступны – используйте календарь телефона'); } renderSet(); }
