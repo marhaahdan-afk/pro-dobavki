@@ -1231,7 +1231,6 @@ async function gateGo() {
   $('gBtn').disabled = false; $('gBtn').textContent = 'Войти';
   if (!r.ok) { $('gErr').textContent = GERR[r.err] || GERR.server; return; }
   setAccess({ code: r.code, until: r.until || null, type: r.type || 'mm', checked: Date.now() });
-  if (r.type === 'other' && !S) { pendingMode = 'other'; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x.dataset.m === 'other')); $('otherNote').hidden = false; }
   toast('Доступ открыт'); show(S ? 'today' : 'start');
 }
 async function recheckAccess() {
