@@ -90,6 +90,25 @@ textarea{min-height:110px;resize:vertical}
 .steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage);display:grid;place-items:center;font-weight:600;font-size:14px}
 progress{width:100%;height:8px;accent-color:var(--acc)}
 </style>
+<section id="v-gate" hidden>
+  <div class="hero">
+    <div class="kick2"><svg class="leaf" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z" fill="#3FA66B"/></svg>Guide Me · авторская система сопровождения</div>
+    <h2 class="serif" style="font-size:28px;margin:6px 0 0">Вход по личному коду</h2>
+    <p style="margin:10px 0 0">Код вы получили вместе с доступом к приложению. Он работает <b>только на одном телефоне</b> – вводить его нужно один раз.</p>
+  </div>
+  <div class="card install" id="gateIos" hidden style="margin-top:16px;border-left:5px solid var(--acc)">
+    <h2 style="font-size:18px;margin-bottom:6px">Сначала установите приложение на экран «Домой»</h2>
+    <p style="margin:0 0 8px">На iPhone код нужно вводить уже в установленном приложении – иначе он привяжется к Safari, и после установки приложение попросит код заново.</p>
+    <ol style="margin:4px 0 0;padding-left:20px"><li>Откройте эту ссылку именно в <b>Safari</b>. Если она открылась в Telegram или WhatsApp – нажмите ⋯ или значок компаса → «Открыть в Safari».</li><li>Нажмите «Поделиться» – квадрат со стрелкой вверх (в новых iOS сначала ⋯ рядом с адресом).</li><li>Пролистайте меню <b>вниз</b>, ниже ряда с «Копировать», и выберите «На экран «Домой»» → «Добавить».</li><li>Откройте Guide Me с новой иконки и введите код там.</li></ol>
+  </div>
+  <div class="card" id="gateForm" style="margin-top:16px">
+    <label class="f" for="gCode">Ваш код</label>
+    <input type="text" id="gCode" placeholder="GM-XXXX-XXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" style="font-size:20px;letter-spacing:.08em;text-transform:uppercase">
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="gate-go" id="gBtn">Войти</button></div>
+    <p class="gate-err" id="gErr" role="alert" style="color:#C0473A;margin:12px 0 0;min-height:1px"></p>
+  </div>
+  <p class="muted" style="margin:16px 4px 0">Нет кода или сменили телефон? <a id="gHelp" style="color:var(--acc)" href="https://t.me/markhamurtazova_team" target="_blank" rel="noopener">Напишите ассистенту в Telegram</a> – доступ перенесут на новое устройство.</p>
+</section>
 <section id="v-start" hidden>
   <div class="hero">
     <div class="kick2"><svg class="leaf" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z" fill="#3FA66B"/><path d="M5 19c3-5 7-9 11-11" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Guide Me · Авторская система сопровождения</div>
@@ -288,6 +307,9 @@ input.need{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in s
   <div class="card"><h2>Протокол</h2>
     <p>Если специалист прислал новый протокол или вы нашли неточность – измените список. Отметки о приёме сохранятся.</p><p>Чтобы выбрать, чей протокол – Мархи Муртазовой или другого специалиста, нажмите «Загрузить новый протокол».</p>
     <div class="row"><button class="btn small" data-act="edit">Изменить добавки</button><button class="btn ghost small" data-act="add-own">+ Своё средство</button><button class="btn ghost small" data-act="new-protocol">Загрузить новый протокол</button></div>
+  </div>
+  <div class="card" id="accCard" hidden><h2>Доступ</h2>
+    <p id="accText" style="margin:0"></p>
   </div>
   <div class="card"><h2>Копия данных</h2>
     <p id="syncNote">Данные хранятся в этом браузере. Сохраните копию, чтобы перенести их на другой телефон или не потерять при очистке браузера.</p>
@@ -614,10 +636,12 @@ function startReview(items, note, settings) {
 
 // ---------- экраны ----------
 function show(v) {
+  if (v !== 'gate' && accessNeeded()) v = 'gate';
   view = v;
-  for (const s of ['start', 'review', 'today', 'course', 'plan', 'set']) $('v-' + s).hidden = s !== v;
+  for (const s of ['gate', 'start', 'review', 'today', 'course', 'plan', 'set']) $('v-' + s).hidden = s !== v;
+  if (v === 'set') renderAccess();
   $('fact').classList.remove('show'); document.body.classList.add('anim'); clearTimeout(show.t); show.t = setTimeout(() => document.body.classList.remove('anim'), 1200);
-  $('nav').hidden = !S || v === 'review' || v === 'start';
+  $('nav').hidden = !S || v === 'review' || v === 'start' || v === 'gate';
   renderAsk();
   document.querySelectorAll('#nav button').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   ({ review: renderReview, today: renderToday, course: renderCourse, plan: renderPlan, set: renderSet }[v] || (() => {}))();
@@ -1101,6 +1125,7 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'cancel-review') { draft = null; show(S ? 'set' : 'start'); }
   else if (a === 'edit') startReview(null);
+  else if (a === 'gate-go') gateGo();
   else if (a === 'new-protocol') { draft = null; pendingMode = (S && S.mode) || 'mm'; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x.dataset.m === pendingMode)); $('otherNote').hidden = pendingMode !== 'other'; show('start'); $('nav').hidden = false; }
   else if (a === 'ics') download('guide-me.ics', icsText(), 'text/calendar', 'icsNote');
   else if (a === 'backup') download('guide-me-kopiya.json', JSON.stringify(S), 'application/json', 'bkNote');
@@ -1178,6 +1203,51 @@ let pendingMode = 'mm';
 const CONTACTS = [['TG', 'Ассистент в Telegram', 'Вопросы по приёму и самочувствию – ассистент всегда на связи', 'https://t.me/markhamurtazova_team'], ['TG', 'Telegram-канал', 't.me/markhamurtazova', 'https://t.me/markhamurtazova'], ['www', 'Сайт', 'markhamurtazova.ru', 'https://markhamurtazova.ru'], ['★', 'Оставить отзыв', 'на ПроДокторов', 'https://prodoctorov.ru/groznyy/vrach/1351136-murtazova/']];
 if (0) document.querySelectorAll('.contacts').forEach(el => el.innerHTML = CONTACTS.map(c => `<a href="${c[3]}" target="_blank" rel="noopener"><i>${c[0]}</i><span style="color:inherit;font-size:15px;font-weight:600">${c[1]}<span>${c[2]}</span></span></a>`).join(''));
 // ---------- приложение на телефоне ----------
+
+// ---------- доступ по коду: один код – одно устройство ----------
+const ACCESS_API = '';
+const AKEY = 'gm.access', DKEY = 'gm.device';
+function deviceId() { let d = null; try { d = localStorage.getItem(DKEY); } catch (e) {} if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); try { localStorage.setItem(DKEY, d); } catch (e) {} } return d; }
+function getAccess() { try { return JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
+function setAccess(a) { try { a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); } catch (e) {} }
+function accessNeeded() { if (!ACCESS_API) return false; const a = getAccess(); return !(a && a.code && (!a.until || a.until >= today())); }
+const GERR = { not_found: 'Такой код не найден. Проверьте, нет ли опечатки.', used: 'Этот код уже активирован на другом телефоне. Если вы сменили телефон, напишите ассистенту – доступ перенесут.', revoked: 'Этот код отключён. Напишите ассистенту.', expired: 'Срок действия кода закончился. Напишите ассистенту.', wait: 'Слишком много попыток. Подождите 15 минут и попробуйте снова.', device: 'Не получилось определить устройство. Обновите страницу.', net: 'Нет связи с интернетом. Для первого входа нужен интернет – проверьте подключение.', server: 'Сервер временно не отвечает. Попробуйте через пару минут.' };
+async function accessCall(code) {
+  try {
+    const r = await fetch(ACCESS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'activate', code, device: deviceId() }), cache: 'no-store' });
+    const j = await r.json(); return j && typeof j.ok === 'boolean' ? j : { ok: false, err: 'server' };
+  } catch (e) { return { ok: false, err: 'net' }; }
+}
+function gateBlocked() { return isIOSdev && !isStandalone; }
+function showGate(msg) {
+  $('gateIos').hidden = !gateBlocked(); $('gateForm').hidden = gateBlocked();
+  $('gErr').textContent = msg || '';
+  show('gate');
+}
+async function gateGo() {
+  const code = $('gCode').value.trim(); if (code.replace(/[^a-z0-9]/gi, '').length < 8) { $('gErr').textContent = 'Введите код полностью – например, GM-AB12-CD34.'; return; }
+  $('gBtn').disabled = true; $('gErr').textContent = ''; $('gBtn').textContent = 'Проверяем…';
+  const r = await accessCall(code);
+  $('gBtn').disabled = false; $('gBtn').textContent = 'Войти';
+  if (!r.ok) { $('gErr').textContent = GERR[r.err] || GERR.server; return; }
+  setAccess({ code: r.code, until: r.until || null, type: r.type || 'mm', checked: Date.now() });
+  if (r.type === 'other' && !S) { pendingMode = 'other'; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-checked', x.dataset.m === 'other')); $('otherNote').hidden = false; }
+  toast('Доступ открыт'); show(S ? 'today' : 'start');
+}
+async function recheckAccess() {
+  if (!ACCESS_API) return; const a = getAccess(); if (!a || !a.code) return;
+  if (Date.now() - (a.checked || 0) < 864e5) return;
+  const r = await accessCall(a.code);
+  if (r.ok) { setAccess({ ...a, until: r.until || null, type: r.type || a.type, checked: Date.now() }); return; }
+  if (['used', 'revoked', 'not_found', 'expired'].includes(r.err)) { setAccess(null); showGate(GERR[r.err]); }
+}
+function renderAccess() {
+  const a = getAccess(); $('accCard').hidden = !ACCESS_API || !a;
+  if (a) $('accText').innerHTML = `Ваш код: <b>${esc(a.code)}</b> · ${a.until ? 'действует до ' + esc(fmt(a.until)) : 'бессрочно'}.<br><span class="muted">Код привязан к этому телефону. При смене телефона напишите ассистенту – доступ перенесут.</span>`;
+}
+$('gCode').addEventListener('keydown', e => { if (e.key === 'Enter') gateGo(); });
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOSdev = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 let deferredPrompt = null;
@@ -1188,7 +1258,8 @@ document.addEventListener('click', async e => { if (!e.target.closest('[data-act
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 load();
-show(S ? 'today' : 'start');
+if (accessNeeded()) showGate(); else show(S ? 'today' : 'start');
+recheckAccess();
 initCloud();
 }
 </script>
