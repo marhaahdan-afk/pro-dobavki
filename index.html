@@ -1205,7 +1205,7 @@ if (0) document.querySelectorAll('.contacts').forEach(el => el.innerHTML = CONTA
 // ---------- приложение на телефоне ----------
 
 // ---------- доступ по коду: один код – одно устройство ----------
-const ACCESS_API = '';
+const ACCESS_API = 'https://api.markhamurtazova.ru/index.php';
 const AKEY = 'gm.access', DKEY = 'gm.device';
 function deviceId() { let d = null; try { d = localStorage.getItem(DKEY); } catch (e) {} if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); try { localStorage.setItem(DKEY, d); } catch (e) {} } return d; }
 function getAccess() { try { return JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { return null; } }
